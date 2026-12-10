@@ -1,0 +1,29 @@
+<a class="back-link" href="<?= e(route_url('orders')) ?>">← Back to orders</a>
+<section class="page-heading order-title"><div><p class="eyebrow">ORDER DETAILS · <?= e(date('M j, Y · g:i a', strtotime($order['order_time']))) ?></p><h1>Order #<?= e($order['order_id']) ?><span class="heading-period">.</span></h1><p>Placed by <?= e($order['username']) ?></p></div><span class="status status-<?= e($order['status']) ?>"><?= e(ucfirst($order['status'])) ?></span></section>
+<div class="order-detail-layout">
+    <section class="table-panel order-lines-panel"><div class="table-heading"><div><p class="eyebrow">YOUR MEALS</p><h2><?= count($order['items']) ?> items</h2></div></div>
+        <?php if ($order['items']): ?>
+            <div class="line-list"><?php foreach ($order['items'] as $line): ?><div class="line-row"><div class="line-icon">✦</div><div class="line-name"><strong><?= e($line['name']) ?></strong><small><?= e(number_format((float) $line['unit_price'], 2)) ?> each</small></div>
+                <?php if ($canEdit && $order['status'] === 'pending'): ?>
+                    <form class="inline-quantity" method="post" action="<?= e(route_url('save-order-item')) ?>"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><input type="hidden" name="line_id" value="<?= e($line['item_id']) ?>"><input type="hidden" name="menu_item_id" value="<?= e($line['menu_item_id']) ?>"><label class="sr-only" for="quantity-<?= e($line['item_id']) ?>">Quantity for <?= e($line['name']) ?></label><input id="quantity-<?= e($line['item_id']) ?>" type="number" min="1" max="100" name="quantity" value="<?= e($line['quantity']) ?>"><button class="link-button" type="submit">Update</button></form>
+                    <form method="post" action="<?= e(route_url('delete-order-item')) ?>" data-confirm="Remove this meal and return its quantity to stock?"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><input type="hidden" name="line_id" value="<?= e($line['item_id']) ?>"><button class="link-button danger-text" type="submit">Remove</button></form>
+                <?php else: ?><span class="line-quantity">× <?= e($line['quantity']) ?></span><?php endif; ?>
+                <strong class="line-subtotal"><?= e(number_format((float) $line['unit_price'] * (int) $line['quantity'], 2)) ?></strong></div><?php endforeach; ?></div>
+        <?php else: ?><p class="empty-inline">No items remain in this order.</p><?php endif; ?>
+        <div class="order-total"><span>Order total</span><strong><?= e(number_format((float) $order['total'], 2)) ?></strong></div>
+    </section>
+    <?php if ($canManage || ($canEdit && $order['status'] === 'pending')): ?>
+        <aside class="order-actions">
+            <?php if ($canManage && $order['status'] === 'pending'): ?>
+                <div class="action-card"><p class="eyebrow">PAYMENT & FULFILMENT</p><h2>Complete this order</h2><p>Mark payment received or cancel the order. Cancelling returns meals to stock. Admins can reject orders.</p>
+                    <form method="post" action="<?= e(route_url('update-order-status')) ?>"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><input type="hidden" name="status" value="paid"><button class="button button-lime button-wide" type="submit">Confirm payment</button></form>
+                    <form method="post" action="<?= e(route_url('update-order-status')) ?>" data-confirm="Cancel this order and restore its stock?"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><input type="hidden" name="status" value="cancelled"><button class="button button-outline button-wide" type="submit">Cancel order</button></form>
+                    <?php if ($user['role'] === 'admin'): ?><form method="post" action="<?= e(route_url('update-order-status')) ?>" data-confirm="Reject this order and restore its stock?"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><input type="hidden" name="status" value="rejected"><button class="button button-danger button-wide" type="submit">Reject order</button></form><?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($canEdit && $order['status'] === 'pending'): ?><div class="action-card"><p class="eyebrow">ADD AN ITEM</p><h2>Adjust this order</h2><form method="post" action="<?= e(route_url('save-order-item')) ?>" class="stack-form"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><label for="menu-item-id">Meal</label><select id="menu-item-id" name="menu_item_id" required><option value="">Choose a meal</option><?php foreach ($menuItems as $menuItem): ?><option value="<?= e($menuItem['item_id']) ?>"><?= e($menuItem['name']) ?> · <?= e($menuItem['stock']) ?> in stock</option><?php endforeach; ?></select><label for="add-quantity">Quantity</label><input id="add-quantity" name="quantity" type="number" min="1" max="100" value="1" required><button class="button button-dark button-wide" type="submit">Add meal</button></form></div><?php endif; ?>
+            <?php if ($canManage && $order['status'] !== 'paid'): ?><form method="post" action="<?= e(route_url('delete-order')) ?>" data-confirm="Permanently delete this order? Its stock will be restored if it is still pending."><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= e($order['order_id']) ?>"><button class="button button-danger button-wide" type="submit">Delete order</button></form><?php endif; ?>
+            <?php if ($canManage && $order['status'] === 'paid'): ?><p class="paid-note">Payment recorded. Paid orders are locked to preserve the transaction history.</p><?php endif; ?>
+        </aside>
+    <?php endif; ?>
+</div>

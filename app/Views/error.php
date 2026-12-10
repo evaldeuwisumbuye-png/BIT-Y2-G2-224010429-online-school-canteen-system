@@ -1,0 +1,1 @@
+<section class="empty-state"><div class="empty-icon">!</div><h1><?= e($title) ?></h1><p><?= e($message) ?></p><a class="button button-dark" href="<?= e(route_url('home')) ?>">Go to home</a></section>

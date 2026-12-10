@@ -1,0 +1,1 @@
+<section class="empty-state"><div class="empty-icon">?</div><h1>We couldn't find that page</h1><p>It may have moved or may no longer be available.</p><a class="button button-dark" href="<?= e(route_url('home')) ?>">Go to home</a></section>

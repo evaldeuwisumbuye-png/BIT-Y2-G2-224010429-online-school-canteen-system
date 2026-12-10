@@ -1,0 +1,1 @@
+<section class="empty-state"><div class="empty-icon">!</div><h1>Access denied</h1><p>You don't have permission to view this record.</p><a class="button button-dark" href="<?= e(route_url('orders')) ?>">Back to orders</a></section>
